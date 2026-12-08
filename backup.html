@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings backup · Chat Meter</title>
+  <link rel="stylesheet" href="src/import.css">
+</head>
+<body>
+<main>
+  <header>Chat Meter</header>
+  <h1>Settings backup</h1>
+  <p>Move alert lines, calibration samples and profile choices between installations.</p>
+  <p id="summary"></p>
+  <button type="button" id="export">Export settings</button>
+  <label class="file">Restore settings <input type="file" id="restore" accept=".json,application/json"></label>
+  <p id="status" role="status" hidden></p>
+</main>
+<script src="src/core.js"></script>
+<script src="src/backup.js"></script>
+</body>
+</html>

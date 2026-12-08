@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Import JSON · Chat Meter</title><link rel="stylesheet" href="src/import.css"></head>
+<body><main>
+<header>Chat Meter</header><h1>Import conversation</h1>
+<p>Select <code>conversations.json</code> or numbered JSON files from your ChatGPT export. Keep the chat tab open.</p>
+<label class="file">Choose JSON files <input type="file" accept=".json,application/json" multiple id="files"></label>
+<p role="status" id="status" hidden></p>
+<div id="details" hidden><div><span>Text tokens</span><strong id="tokens"></strong></div><div><span>Messages</span><strong id="messages"></strong></div></div>
+<button type="button" id="return">Back to chat</button>
+</main><script src="src/core.js"></script><script src="src/format.js"></script><script src="src/tokenizer.js"></script><script src="src/reader.js"></script><script src="src/import.js"></script></body></html>

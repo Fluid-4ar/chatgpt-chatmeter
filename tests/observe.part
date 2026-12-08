@@ -1,0 +1,42 @@
+// Only observe successful same-origin history reads. Leave the returned
+// promise and original response body untouched. No header or session access.
+const original = window.fetch;
+let serial = 0;
+const current = () => location.pathname.match(/(?:^|\/)c\/([a-zA-Z0-9_-]+)(?:\/|$)/)?.[1];
+window.fetch = function (input, init) {
+  const promise = Reflect.apply(original, this, arguments);
+  try {
+    if (String(init?.method ?? input?.method ?? 'GET').toUpperCase() !== 'GET') return promise;
+    const url = new URL(input?.url ?? input, location.href);
+    const id = url.pathname.match(
+      /^\/backend-api\/(?:f\/)?conversations?\/([A-Za-z0-9_-]+)(?:\/messages)?\/?$/,
+    )?.[1];
+    if (!id || url.origin !== location.origin || url.searchParams.has('after')) return promise;
+    const seq = ++serial;
+    promise
+      .then(async (response) => {
+        if (!response.ok || response.redirected) return;
+        const copy = response.clone();
+        // In-app navigation may receive the response just before the URL changes.
+        for (let i = 0; current() !== id && i < 10; i++) await new Promise((r) => setTimeout(r, 120));
+        if (current() !== id) {
+          copy.body?.cancel().catch(() => {});
+          return;
+        }
+        const data = await copy.json();
+        if (current() !== id) return;
+        const page = meterReadPage(
+          data,
+          id,
+          url.searchParams.get('before') || url.searchParams.get('before_cursor') || '',
+          seq,
+        );
+        const meta = data.conversation ?? data.data?.conversation ?? data.data ?? data;
+        if (page) page.temporary = meta.is_temporary_chat === true || meta.is_do_not_remember === true;
+        if (page)
+          document.dispatchEvent(new CustomEvent('chat-meter:page:1', { detail: JSON.stringify(page) }));
+      })
+      .catch(() => {});
+  } catch {}
+  return promise;
+};
